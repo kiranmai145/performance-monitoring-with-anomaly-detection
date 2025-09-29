@@ -1,0 +1,11 @@
+{
+    "anomaly_threshold": -0.5,
+    "products": 100,
+    "metrics": [
+        "cpu",
+        "memory",
+        "response_time"
+    ],
+    "detection_method": "isolation_forest",
+    "train_size": 1000
+}

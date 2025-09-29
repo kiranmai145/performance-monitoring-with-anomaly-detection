@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Monitoring Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .metric { display: inline-block; margin: 10px; padding: 10px; border: 1px solid #ccc; }
+        #anomalies { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Performance Monitoring Dashboard</h1>
+    <div id="summary">
+        <div class="metric">Total Products: <span id="total_products"></span></div>
+        <div class="metric">Anomaly Count: <span id="anomaly_count"></span></div>
+        <div class="metric">Avg CPU: <span id="avg_cpu"></span>%</div>
+        <div class="metric">Avg Memory: <span id="avg_memory"></span>%</div>
+        <div class="metric">Avg Response: <span id="avg_response"></span>ms</div>
+    </div>
+    <canvas id="cpuChart" width="400" height="200"></canvas>
+    <div id="anomalies">Recent Anomalies: </div>
+    
+    <script>
+        fetch('output/dashboard_data.json')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('total_products').textContent = data.total_products;
+                document.getElementById('anomaly_count').textContent = data.anomaly_count;
+                document.getElementById('avg_cpu').textContent = data.avg_cpu.toFixed(2);
+                document.getElementById('avg_memory').textContent = data.avg_memory.toFixed(2);
+                document.getElementById('avg_response').textContent = data.avg_response.toFixed(2);
+                
+                // Simple anomaly list
+                const anomaliesDiv = document.getElementById('anomalies');
+                data.anomalies.slice(-5).forEach(anom => {
+                    anomaliesDiv.innerHTML += `Product ${anom.product_id}: CPU ${anom.cpu_usage.toFixed(1)}%, Resp ${anom.response_time.toFixed(0)}ms<br>`;
+                });
+                
+                // CPU chart (simplified)
+                const ctx = document.getElementById('cpuChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['CPU Usage'],
+                        datasets: [{
+                            label: 'Average CPU',
+                            data: [data.avg_cpu],
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)'
+                        }]
+                    },
+                    options: { scales: { y: { beginAtZero: true, max: 100 } } }
+                });
+            });
+    </script>
+</body>
+</html>
